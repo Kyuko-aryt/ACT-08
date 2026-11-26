@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kyulistening</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>Kyulistening</h1>
+
+  <main>
+
+    <!-- ========== THE PLAYER ========== -->
+    <section class="deck" id="deck">
+
+      <!-- Cassette: the video plays inside the label window -->
+      <div class="cassette">
+        <div class="label">
+          <video id="video" playsinline preload="metadata"></video>
+          <p id="nowPlaying">Pick a song from the list</p>
+        </div>
+        <div class="reels">
+          <span class="reel"></span>
+          <span class="tape-window"></span>
+          <span class="reel"></span>
+        </div>
+      </div>
+
+      <!-- Controls laid out as a table (same layout as the reference) -->
+      <table class="controls">
+        <tr>
+          <td class="switches">
+            <button class="switch on" id="autoBtn"    aria-pressed="true"  title="Play next song automatically">ON</button>
+            <button class="switch"    id="shuffleBtn" aria-pressed="false" title="Shuffle">OFF</button>
+            <small>autoplay / shuffle</small>
+          </td>
+          <td class="center">
+            <div class="knob big" id="volKnob" data-min="0" data-max="1" data-value="0.8"
+                 role="slider" tabindex="0" aria-label="Volume"><i></i></div>
+            <small>volume</small>
+          </td>
+          <td class="right">
+            <button class="power" id="powerBtn" aria-label="Power"><span>&#x23FB;</span></button>
+          </td>
+        </tr>
+
+        <tr>
+          <td colspan="3">
+            <div class="grill" id="seek" role="slider" tabindex="0" aria-label="Seek"><i id="seekFill"></i></div>
+            <div class="time" id="time">0:00 / 0:00</div>
+          </td>
+        </tr>
+
+        <tr>
+          <td colspan="2">
+            <table class="round-row">
+              <tr>
+                <td><button class="round" id="muteBtn"    aria-label="Mute"></button><small>mute</small></td>
+                <td><button class="round" id="fullBtn"    aria-label="Fullscreen"></button><small>full</small></td>
+                <td><button class="round" id="restartBtn" aria-label="Restart"></button><small>restart</small></td>
+                <td><button class="round" id="ejectBtn"   aria-label="Eject"></button><small>eject</small></td>
+              </tr>
+            </table>
+          </td>
+          <td class="speed-cell">
+            <div class="knob" id="speedKnob" data-min="0.5" data-max="2" data-value="1"
+                 role="slider" tabindex="0" aria-label="Playback speed"><i></i></div>
+            <small class="minmax"><span>min</span><span>max</span></small>
+            <small>speed</small>
+          </td>
+        </tr>
+
+        <tr>
+          <td colspan="3">
+            <table class="transport">
+              <tr>
+                <td><button class="key" id="pauseBtn"  aria-label="Pause"></button>&#x275A;&#x275A;</td>
+                <td><button class="key" id="playBtn"   aria-label="Play"></button>&#x25B6;</td>
+                <td><button class="key" id="backBtn"   aria-label="Back 10 seconds"></button>&#x25C0;&#x25C0;</td>
+                <td><button class="key" id="fwdBtn"    aria-label="Forward 10 seconds"></button>&#x25B6;&#x25B6;</td>
+                <td><button class="key" id="stopBtn"   aria-label="Stop"></button>&#x25A0;</td>
+                <td><button class="key red" id="loopBtn" aria-label="Loop this song"></button>&#x25CF;</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- ========== THE SONG LIST ========== -->
+    <section class="lists">
+
+      <h2>Morgana's car songs</h2>
+      <table class="tracklist" id="tracklist">
+        <tr class="song" data-src="">                                       <td>01</td><td><b>Bunny Is A Rider</b></td><td>Caroline Polachek</td></tr>
+        <tr class="song" data-src="">                                       <td>02</td><td><b>Drunk</b></td><td>Zayn</td></tr>
+        <tr class="song" data-src="media/frank-ocean-1.mp4">                <td>03</td><td><b>Self Control</b></td><td>Frank Ocean</td></tr>
+        <tr class="song" data-src="">                                       <td>04</td><td><b>Falling Forever</b></td><td>Dua Lipa</td></tr>
+        <tr class="song" data-src="">                                       <td>05</td><td><b>Divinize</b></td><td>Rosal&iacute;a</td></tr>
+        <tr class="song" data-src="">                                       <td>06</td><td><b>Raven</b></td><td>Kelela</td></tr>
+        <tr class="song" data-src="">                                       <td>07</td><td><b>Perfectly</b></td><td>FKA Twigs</td></tr>
+      </table>
+
+      <h2>Podcast</h2>
+      <table class="tracklist" id="podcast">
+        <tr class="song" data-src="media/earrings-malcolm-todd.mp4"><td>01</td><td><b>Earrings</b></td><td>Malcolm Todd</td></tr>
+        <tr class="song" data-src="media/my-finneas.mp4">           <td>02</td><td><b>My</b></td><td>FINNEAS</td></tr>
+        <tr class="song" data-src="media/frank-ocean-2.mp4">        <td>03</td><td><b>Frank Ocean</b></td><td>Video</td></tr>
+      </table>
+
+    </section>
+  </main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const video = $('video');
+  const deck  = $('deck');
+
+  // every row that has a video file, in page order
+  const songs = [...document.querySelectorAll('tr.song')];
+  const playable = songs.filter(r => r.dataset.src);
+  let current = null;
+  let autoplay = true, shuffle = false;
+
+  // rows with no video yet are greyed out
+  songs.forEach(r => { if (!r.dataset.src) r.classList.add('soon'); });
+
+  /* ---------- loading & playing ---------- */
+  function load(row) {
+    current = row;
+    songs.forEach(r => r.classList.toggle('active', r === row));
+    video.src = row.dataset.src;
+    $('nowPlaying').textContent = row.cells[1].textContent + ' - ' + row.cells[2].textContent;
+    video.play();
+  }
+
+  function step(dir) {
+    if (!playable.length) return;
+    let i = playable.indexOf(current);
+    if (shuffle) i = Math.floor(Math.random() * playable.length);
+    else i = (i + dir + playable.length) % playable.length;
+    load(playable[i]);
+  }
+
+  songs.forEach(r => r.addEventListener('click', () => {
+    if (r.dataset.src && !deck.classList.contains('off')) load(r);
+  }));
+
+  video.addEventListener('ended', () => { if (autoplay) step(1); });
+  video.addEventListener('play',  () => deck.classList.add('playing'));
+  video.addEventListener('pause', () => deck.classList.remove('playing'));
+
+  /* ---------- progress + time ---------- */
+  const fmt = (s) => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
+  video.addEventListener('timeupdate', () => {
+    $('seekFill').style.width = (video.currentTime / video.duration * 100 || 0) + '%';
+    $('time').textContent = fmt(video.currentTime) + ' / ' + fmt(video.duration);
+  });
+  $('seek').addEventListener('click', (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    video.currentTime = (e.clientX - box.left) / box.width * video.duration || 0;
+  });
+
+  /* ---------- buttons ---------- */
+  const on = (id, fn) => $(id).addEventListener('click', () => { if (!deck.classList.contains('off')) fn(); });
+
+  on('playBtn',    () => { if (!current) step(1); else video.play(); });
+  on('pauseBtn',   () => video.pause());
+  on('stopBtn',    () => { video.pause(); video.currentTime = 0; });
+  on('backBtn',    () => video.currentTime -= 10);
+  on('fwdBtn',     () => video.currentTime += 10);
+  on('restartBtn', () => video.currentTime = 0);
+  on('fullBtn',    () => video.requestFullscreen && video.requestFullscreen());
+  on('ejectBtn',   () => {
+    video.pause(); video.removeAttribute('src'); video.load();
+    current = null;
+    songs.forEach(r => r.classList.remove('active'));
+    $('nowPlaying').textContent = 'Pick a song from the list';
+  });
+  on('muteBtn', () => { video.muted = !video.muted; $('muteBtn').classList.toggle('lit', video.muted); });
+  on('loopBtn', () => { video.loop = !video.loop;   $('loopBtn').classList.toggle('lit', video.loop); });
+
+  function toggleSwitch(id, set) {
+    on(id, () => {
+      const b = $(id), state = !b.classList.contains('on');
+      b.classList.toggle('on', state);
+      b.setAttribute('aria-pressed', state);
+      b.textContent = state ? 'ON' : 'OFF';
+      set(state);
+    });
+  }
+  toggleSwitch('autoBtn',    (s) => autoplay = s);
+  toggleSwitch('shuffleBtn', (s) => shuffle = s);
+
+  // red power button: turns the whole deck on or off
+  $('powerBtn').addEventListener('click', () => {
+    deck.classList.toggle('off');
+    if (deck.classList.contains('off')) video.pause();
+  });
+
+  /* ---------- knobs (drag up/down, scroll, or arrow keys) ---------- */
+  function makeKnob(el, onChange) {
+    const min = +el.dataset.min, max = +el.dataset.max;
+    let value = +el.dataset.value;
+
+    function draw() {
+      const t = (value - min) / (max - min);
+      el.style.setProperty('--angle', (-135 + t * 270) + 'deg');
+      el.setAttribute('aria-valuenow', value.toFixed(2));
+      onChange(value);
+    }
+    function set(v) { value = Math.min(max, Math.max(min, v)); draw(); }
+
+    let startY, startV;
+    el.addEventListener('pointerdown', (e) => { startY = e.clientY; startV = value; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', (e) => { if (startY !== undefined) set(startV + (startY - e.clientY) / 150 * (max - min)); });
+    el.addEventListener('pointerup',   () => startY = undefined);
+    el.addEventListener('wheel', (e) => { e.preventDefault(); set(value - e.deltaY / 1000 * (max - min)); }, { passive: false });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp'   || e.key === 'ArrowRight') set(value + (max - min) / 20);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft')  set(value - (max - min) / 20);
+    });
+    draw();
+  }
+  makeKnob($('volKnob'),   (v) => video.volume = v);
+  makeKnob($('speedKnob'), (v) => video.defaultPlaybackRate = video.playbackRate = v);
+</script>
+</body>
+</html>
