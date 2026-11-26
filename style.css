@@ -24,7 +24,7 @@ body {
   padding: 24px 16px 48px;
   font-family: var(--font-small);
   color: var(--ink);
-  background: #9a9a9a url("images/sea-bg.jpg") center / cover fixed no-repeat;
+  background: #9a9a9a url("sea-bg.jpg") center / cover fixed no-repeat;
 }
 
 h1, h2 { font-family: var(--font-big); font-weight: 400; margin: 0; }
